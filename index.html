@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mystery Box</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f0a1e;--card:#1a1230;--accent1:#ff6b6b;--accent2:#ffd93d;
+  --accent3:#6bcb77;--accent4:#4d96ff;--accent5:#ff6bf6;
+  --glow1:#ff6b6b80;--glow2:#ffd93d80;--glow3:#6bcb7780;--glow4:#4d96ff80;
+  --text:#f0e6ff;--text2:#a89bc2;
+}
+body{font-family:'Fredoka',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at 20% 50%,#1e0a3a 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,#0a1a3a 0%,transparent 50%),radial-gradient(ellipse at 50% 80%,#2a0a2a 0%,transparent 50%);z-index:-1}
+
+/* ── Floating particles ── */
+.particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.particle{position:absolute;border-radius:50%;animation:floatUp linear infinite;opacity:.4}
+@keyframes floatUp{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:.4}90%{opacity:.4}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+
+/* ── Setup Screen ── */
+#setup{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;animation:fadeIn .6s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.logo{font-family:'Bangers',cursive;font-size:clamp(3rem,8vw,6rem);background:linear-gradient(135deg,var(--accent2),var(--accent1),var(--accent5));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 0 60px #ff6b6b40;letter-spacing:4px;margin-bottom:.25rem;animation:logoGlow 3s ease-in-out infinite alternate}
+@keyframes logoGlow{0%{filter:drop-shadow(0 0 20px #ff6b6b60)}50%{filter:drop-shadow(0 0 40px #ffd93d60)}100%{filter:drop-shadow(0 0 20px #ff6bf660)}}
+.subtitle{color:var(--text2);font-size:1.1rem;margin-bottom:2.5rem;letter-spacing:2px}
+.setup-card{background:var(--card);border:1px solid #ffffff10;border-radius:24px;padding:2.5rem;width:100%;max-width:580px;backdrop-filter:blur(20px);box-shadow:0 20px 60px #00000060}
+.setup-card h2{font-family:'Bangers',cursive;font-size:1.8rem;margin-bottom:1.5rem;color:var(--accent2);letter-spacing:2px}
+.team-inputs{display:flex;flex-direction:column;gap:.75rem;margin-bottom:1.5rem}
+.team-row{display:flex;align-items:center;gap:.75rem}
+.team-row .dot{width:14px;height:14px;border-radius:50%;flex-shrink:0}
+.team-row:nth-child(1) .dot{background:var(--accent1);box-shadow:0 0 12px var(--glow1)}
+.team-row:nth-child(2) .dot{background:var(--accent2);box-shadow:0 0 12px var(--glow2)}
+.team-row:nth-child(3) .dot{background:var(--accent3);box-shadow:0 0 12px var(--glow3)}
+.team-row:nth-child(4) .dot{background:var(--accent4);box-shadow:0 0 12px var(--glow4)}
+.team-row input{flex:1;background:#0d0820;border:2px solid #ffffff15;border-radius:12px;padding:.7rem 1rem;color:var(--text);font-family:'Fredoka',sans-serif;font-size:1rem;transition:border .3s}
+.team-row input:focus{outline:none;border-color:var(--accent5)}
+.team-row input::placeholder{color:#5a4d70}
+.team-row .remove-btn{background:none;border:none;color:#5a4d70;font-size:1.4rem;cursor:pointer;padding:0 .25rem;transition:color .2s}
+.team-row .remove-btn:hover{color:var(--accent1)}
+.add-team-btn{background:none;border:2px dashed #ffffff20;border-radius:12px;padding:.6rem;color:var(--text2);cursor:pointer;font-family:'Fredoka',sans-serif;font-size:.95rem;width:100%;transition:all .3s;margin-bottom:1.5rem}
+.add-team-btn:hover{border-color:var(--accent5);color:var(--accent5)}
+.add-team-btn:disabled{opacity:.3;cursor:not-allowed}
+
+.upload-zone{border:2px dashed #ffffff20;border-radius:16px;padding:2rem;text-align:center;cursor:pointer;transition:all .3s;margin-bottom:1.5rem;position:relative}
+.upload-zone:hover{border-color:var(--accent4);background:#ffffff05}
+.upload-zone.loaded{border-color:var(--accent3);background:#6bcb7710}
+.upload-zone .icon{font-size:2.5rem;margin-bottom:.5rem}
+.upload-zone p{color:var(--text2);font-size:.9rem}
+.upload-zone .filename{color:var(--accent3);font-weight:600;font-size:1rem;margin-top:.5rem}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+
+/* Box count slider */
+.box-count-section{margin-bottom:1.5rem}
+.box-count-section h2{margin-bottom:1rem}
+.slider-row{display:flex;align-items:center;gap:1rem}
+.slider-row input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--accent4),var(--accent5));outline:none;cursor:pointer}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;background:var(--text);border:3px solid var(--accent5);box-shadow:0 0 14px #ff6bf650;cursor:pointer;transition:transform .2s}
+.slider-row input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+.slider-row input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--text);border:3px solid var(--accent5);box-shadow:0 0 14px #ff6bf650;cursor:pointer}
+.slider-value{font-family:'Bangers',cursive;font-size:2rem;min-width:52px;text-align:center;color:var(--accent2);letter-spacing:1px}
+.slider-labels{display:flex;justify-content:space-between;margin-top:.35rem;font-size:.75rem;color:var(--text2);padding:0 2px}
+.slider-warning{margin-top:.6rem;font-size:.82rem;color:var(--accent1);display:none;animation:fadeIn .3s}
+
+/* Settings button */
+.settings-btn{width:100%;padding:.8rem;border:2px solid #ffffff15;border-radius:14px;font-family:'Bangers',cursive;font-size:1.3rem;letter-spacing:2px;cursor:pointer;background:#ffffff08;color:var(--text2);transition:all .3s;margin-bottom:1rem}
+.settings-btn:hover{border-color:var(--accent4);color:var(--accent4);background:#4d96ff10}
+.settings-btn:disabled{opacity:.3;cursor:not-allowed;border-color:#ffffff15;color:var(--text2);background:#ffffff08}
+
+
+/* HELP button + modal (intro screen only) */
+.help-btn{width:100%;padding:.8rem;border:2px solid #ffffff15;border-radius:14px;font-family:'Bangers',cursive;font-size:1.3rem;letter-spacing:2px;cursor:pointer;background:#ffffff08;color:var(--text2);transition:all .3s;margin-bottom:1rem}
+.help-btn:hover{border-color:var(--accent2);color:var(--accent2);background:#ffd93d10}
+.help-overlay{position:fixed;inset:0;background:#00000092;backdrop-filter:blur(9px);z-index:120;display:none;align-items:center;justify-content:center;padding:1.5rem}
+.help-overlay.show{display:flex}
+.help-modal{background:linear-gradient(160deg,#1e1340,#12082a);border:1px solid #ffffff15;border-radius:28px;padding:2.25rem;width:100%;max-width:780px;max-height:90vh;overflow-y:auto;box-shadow:0 30px 80px #00000080;animation:modalIn .4s cubic-bezier(.2,.8,.3,1)}
+.help-modal h2{font-family:'Bangers',cursive;font-size:2rem;color:var(--accent2);letter-spacing:2px;margin-bottom:.5rem}
+.help-modal h3{font-family:'Bangers',cursive;font-size:1.35rem;color:var(--accent4);letter-spacing:1px;margin:1.4rem 0 .6rem}
+.help-modal p,.help-modal li{color:var(--text2);font-size:.92rem;line-height:1.65}
+.help-modal ul,.help-modal ol{padding-left:1.35rem;margin:.45rem 0 .8rem}
+.help-modal li{margin:.35rem 0}
+.help-card{background:#ffffff06;border:1px solid #ffffff10;border-radius:14px;padding:1rem 1.1rem;margin:.7rem 0}
+.help-card strong{color:var(--text)}
+.help-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem;margin:.7rem 0}
+.help-chip{background:#ffffff06;border:1px solid #ffffff10;border-radius:12px;padding:.8rem .9rem;color:var(--text2);font-size:.86rem;line-height:1.5}
+.help-chip b{color:var(--accent2)}
+.help-note{border-left:4px solid var(--accent5);background:#ff6bf60b;border-radius:0 12px 12px 0;padding:.8rem 1rem;margin:.8rem 0;color:var(--text2);font-size:.88rem;line-height:1.55}
+.help-close-btn{width:100%;padding:.8rem;border:none;border-radius:12px;font-family:'Bangers',cursive;font-size:1.3rem;letter-spacing:2px;cursor:pointer;background:linear-gradient(135deg,var(--accent4),var(--accent5));color:#fff;transition:all .3s;margin-top:1.25rem}
+.help-close-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px #4d96ff35}
+
+/* Settings modal */
+.settings-overlay{position:fixed;inset:0;background:#00000090;backdrop-filter:blur(8px);z-index:100;display:none;align-items:center;justify-content:center;padding:1.5rem}
+.settings-overlay.show{display:flex}
+.settings-modal{background:linear-gradient(160deg,#1e1340,#12082a);border:1px solid #ffffff15;border-radius:28px;padding:2.5rem;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 30px 80px #00000080;animation:modalIn .4s cubic-bezier(.2,.8,.3,1)}
+.settings-modal h2{font-family:'Bangers',cursive;font-size:1.8rem;color:var(--accent2);letter-spacing:2px;margin-bottom:.5rem}
+.settings-subtitle{color:var(--text2);font-size:.85rem;margin-bottom:1.5rem}
+.settings-group{margin-bottom:1.25rem}
+.settings-group-title{font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:.75rem;padding-bottom:.4rem;border-bottom:1px solid #ffffff10}
+.settings-group-title.pts-title{color:var(--accent4)}
+.settings-group-title.bomb-title{color:var(--accent1)}
+.settings-group-title.steal-title{color:var(--accent5)}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:.5rem 0;gap:.75rem}
+.setting-row .setting-label{flex:1;font-size:.95rem;display:flex;align-items:center;gap:.5rem}
+.setting-row .setting-label .setting-icon{font-size:1.1rem}
+.setting-row .setting-label .setting-desc{font-size:.75rem;color:var(--text2);display:block}
+.stepper{display:flex;align-items:center;gap:0;border:2px solid #ffffff15;border-radius:10px;overflow:hidden;flex-shrink:0}
+.stepper button{width:34px;height:34px;border:none;background:#ffffff08;color:var(--text);font-size:1.1rem;font-weight:700;cursor:pointer;transition:background .2s;font-family:'Fredoka',sans-serif}
+.stepper button:hover{background:#ffffff18}
+.stepper button:disabled{opacity:.25;cursor:not-allowed}
+.stepper .stepper-val{width:40px;text-align:center;font-family:'Bangers',cursive;font-size:1.2rem;color:var(--accent2);background:transparent;border:none;-moz-appearance:textfield}
+.stepper .stepper-val::-webkit-inner-spin-button{-webkit-appearance:none}
+.pts-input-row{display:flex;align-items:center;gap:.5rem;margin-top:.5rem;padding:.5rem .75rem;background:#ffffff06;border-radius:10px}
+.pts-input-row label{font-size:.85rem;color:var(--text2);white-space:nowrap}
+.pts-input-row input{width:70px;background:#0d0820;border:2px solid #ffffff15;border-radius:8px;padding:.4rem .6rem;color:var(--accent2);font-family:'Bangers',cursive;font-size:1.1rem;text-align:center;letter-spacing:1px}
+.pts-input-row input:focus{outline:none;border-color:var(--accent5)}
+.settings-total{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-radius:12px;margin:1.25rem 0;font-weight:600;font-size:1rem;transition:all .3s}
+.settings-total.valid{background:#6bcb7715;border:2px solid #6bcb7740;color:var(--accent3)}
+.settings-total.invalid{background:#ff6b6b15;border:2px solid #ff6b6b40;color:var(--accent1)}
+.settings-total .total-nums{font-family:'Bangers',cursive;font-size:1.3rem;letter-spacing:1px}
+.settings-save-btn{width:100%;padding:.8rem;border:none;border-radius:12px;font-family:'Bangers',cursive;font-size:1.3rem;letter-spacing:2px;cursor:pointer;background:linear-gradient(135deg,var(--accent3),#1db954);color:#fff;transition:all .3s;box-shadow:0 6px 20px #6bcb7730}
+.settings-save-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px #6bcb7750}
+.settings-save-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.settings-cancel-btn{width:100%;padding:.6rem;border:none;border-radius:10px;background:#ffffff08;color:var(--text2);font-family:'Fredoka',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;margin-top:.5rem;border:1px solid #ffffff10}
+.settings-cancel-btn:hover{background:#ffffff15}
+.prompt-access-btn{width:100%;padding:.6rem;border:none;border-radius:10px;background:#ffffff05;color:#5a4d70;font-family:'Fredoka',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .2s;margin-top:.5rem;border:1px solid #ffffff08}
+.prompt-access-btn:hover{background:#ffffff10;color:var(--text2);border-color:#ffffff15}
+.prompt-viewer{position:fixed;inset:0;background:#00000095;backdrop-filter:blur(10px);z-index:110;display:none;align-items:center;justify-content:center;padding:1.5rem}
+.prompt-viewer.show{display:flex}
+.prompt-viewer-inner{background:linear-gradient(160deg,#1e1340,#12082a);border:1px solid #ffffff15;border-radius:24px;padding:2rem;width:100%;max-width:680px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 30px 80px #00000080;animation:modalIn .4s cubic-bezier(.2,.8,.3,1)}
+.prompt-viewer-inner h2{font-family:'Bangers',cursive;font-size:1.6rem;color:var(--accent2);letter-spacing:2px;margin-bottom:1rem;flex-shrink:0}
+.prompt-text{flex:1;overflow-y:auto;background:#0d0820;border:1px solid #ffffff10;border-radius:14px;padding:1.25rem;font-size:.8rem;line-height:1.7;color:var(--text2);white-space:pre-wrap;word-wrap:break-word;font-family:'Fredoka',sans-serif}
+.prompt-text::-webkit-scrollbar{width:6px}
+.prompt-text::-webkit-scrollbar-track{background:transparent}
+.prompt-text::-webkit-scrollbar-thumb{background:#ffffff15;border-radius:3px}
+.prompt-btns{display:flex;gap:.75rem;margin-top:1rem;flex-shrink:0}
+.prompt-copy-btn{flex:1;padding:.7rem;border:none;border-radius:10px;font-family:'Fredoka',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;background:linear-gradient(135deg,var(--accent4),var(--accent5));color:#fff;transition:all .2s}
+.prompt-copy-btn:hover{transform:translateY(-1px)}
+.prompt-close-btn{flex:1;padding:.7rem;border:1px solid #ffffff10;border-radius:10px;background:#ffffff08;color:var(--text2);font-family:'Fredoka',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s}
+.prompt-close-btn:hover{background:#ffffff15}
+.settings-badge{display:inline-block;background:var(--accent3);color:#0f0a1e;font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:6px;margin-left:.5rem;vertical-align:middle}
+
+.start-btn{width:100%;padding:1rem;border:none;border-radius:14px;font-family:'Bangers',cursive;font-size:1.6rem;letter-spacing:3px;cursor:pointer;background:linear-gradient(135deg,var(--accent1),var(--accent5));color:#fff;transition:all .3s;box-shadow:0 8px 30px #ff6b6b30}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 12px 40px #ff6b6b50}
+.start-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ── Game Screen ── */
+#game{display:none;position:relative;z-index:1;min-height:100vh;padding:1rem 1.5rem 2rem}
+
+/* Scoreboard */
+.scoreboard{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem;animation:fadeIn .5s ease}
+.team-score{background:var(--card);border:2px solid #ffffff10;border-radius:16px;padding:.8rem 1.5rem;min-width:160px;text-align:center;transition:all .4s;position:relative;overflow:hidden}
+.team-score::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px}
+.team-score:nth-child(1)::before{background:var(--accent1)}
+.team-score:nth-child(2)::before{background:var(--accent2)}
+.team-score:nth-child(3)::before{background:var(--accent3)}
+.team-score:nth-child(4)::before{background:var(--accent4)}
+.team-score.active{border-color:var(--accent5);box-shadow:0 0 25px #ff6bf630;transform:scale(1.05)}
+.team-score .name{font-weight:600;font-size:.95rem;margin-bottom:.25rem;opacity:.85}
+.team-score .score{font-family:'Bangers',cursive;font-size:2.2rem;letter-spacing:2px}
+.team-score:nth-child(1) .score{color:var(--accent1)}
+.team-score:nth-child(2) .score{color:var(--accent2)}
+.team-score:nth-child(3) .score{color:var(--accent3)}
+.team-score:nth-child(4) .score{color:var(--accent4)}
+
+.score-pop{animation:scorePop .5s ease}
+@keyframes scorePop{0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+/* Turn indicator */
+.turn-bar{text-align:center;margin-bottom:1.25rem;font-size:1.1rem;color:var(--text2)}
+.turn-bar span{font-weight:700;color:var(--accent5)}
+
+/* Box Grid */
+.box-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:1rem;max-width:960px;margin:0 auto 2rem}
+.box{aspect-ratio:1;border-radius:18px;cursor:pointer;position:relative;perspective:600px;transition:transform .2s}
+.box:hover:not(.opened){transform:translateY(-4px)}
+.box-inner{width:100%;height:100%;position:relative;transition:transform .6s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;border-radius:18px}
+.box.opened .box-inner{transform:rotateY(180deg)}
+.box-front,.box-back{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.box-front{background:linear-gradient(145deg,#2a1f4e,#1a1035);border:2px solid #ffffff15;box-shadow:0 8px 25px #00000040;overflow:hidden}
+.box-front::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,#ffffff10,transparent 60%)}
+.box-front .qmark{font-family:'Bangers',cursive;font-size:3rem;color:#ffffff30;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:.6}}
+.box-front .box-num{position:absolute;bottom:8px;font-size:.75rem;color:#ffffff20;font-weight:600}
+.box-back{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;font-family:'Bangers',cursive;font-size:1.8rem;letter-spacing:2px;color:#fff}
+.box-back.points-10{background:linear-gradient(145deg,#3a7bd5,#00d2ff);box-shadow:0 8px 30px #00d2ff40}
+.box-back.points-20{background:linear-gradient(145deg,#6bcb77,#2ecc71);box-shadow:0 8px 30px #2ecc7140}
+.box-back.points-50{background:linear-gradient(145deg,#f093fb,#f5576c);box-shadow:0 8px 30px #f5576c40}
+.box-back.points-100{background:linear-gradient(145deg,#ffd93d,#ff9a00);box-shadow:0 8px 30px #ff9a0040}
+.box-back.bomb{background:linear-gradient(145deg,#ff416c,#8b0000);box-shadow:0 8px 30px #ff416c40}
+.box-back.bomb_partial{background:linear-gradient(145deg,#ff8c42,#cc4400);box-shadow:0 8px 30px #ff8c4240}
+.box-back.steal{background:linear-gradient(145deg,#7f00ff,#e100ff);box-shadow:0 8px 30px #e100ff40}
+
+.box.opened{cursor:default;pointer-events:none}
+.box.opened .box-front{border-color:transparent}
+
+/* ── Modal ── */
+.modal-overlay{position:fixed;inset:0;background:#00000090;backdrop-filter:blur(8px);z-index:100;display:none;align-items:center;justify-content:center;padding:1.5rem;animation:fadeIn .3s ease}
+.modal-overlay.show{display:flex}
+.modal{background:linear-gradient(160deg,#1e1340,#12082a);border:1px solid #ffffff15;border-radius:28px;padding:2.5rem;width:100%;max-width:560px;position:relative;box-shadow:0 30px 80px #00000080;animation:modalIn .4s cubic-bezier(.2,.8,.3,1)}
+@keyframes modalIn{from{opacity:0;transform:scale(.85) translateY(30px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-box-label{display:inline-block;background:linear-gradient(135deg,var(--accent5),var(--accent4));padding:.3rem 1rem;border-radius:20px;font-size:.85rem;font-weight:600;margin-bottom:1rem}
+.modal-category{color:var(--accent2);font-size:.9rem;font-weight:600;margin-bottom:.5rem;letter-spacing:1px;text-transform:uppercase}
+.modal-question{font-size:1.35rem;font-weight:600;line-height:1.5;margin-bottom:.5rem}
+.modal-answer-section{margin-top:1.25rem;background:#ffffff08;border-radius:14px;padding:1rem 1.25rem;display:none}
+.modal-answer-section.show{display:block;animation:fadeIn .3s}
+.modal-answer-label{font-size:.8rem;color:var(--accent3);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:.35rem}
+.modal-answer{font-size:1.15rem;font-weight:500;line-height:1.5}
+.modal-actions{display:flex;gap:.75rem;margin-top:1.5rem;flex-wrap:wrap}
+.btn{padding:.75rem 1.5rem;border:none;border-radius:12px;font-family:'Fredoka',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:all .25s;letter-spacing:.5px}
+.btn-show{background:#ffffff12;color:var(--text);border:1px solid #ffffff15}
+.btn-show:hover{background:#ffffff20}
+.btn-correct{background:linear-gradient(135deg,var(--accent3),#1db954);color:#fff;box-shadow:0 6px 20px #6bcb7730;flex:1}
+.btn-correct:hover{transform:translateY(-2px);box-shadow:0 10px 30px #6bcb7750}
+.btn-wrong{background:linear-gradient(135deg,var(--accent1),#cc3333);color:#fff;box-shadow:0 6px 20px #ff6b6b30;flex:1}
+.btn-wrong:hover{transform:translateY(-2px);box-shadow:0 10px 30px #ff6b6b50}
+.btn-close{background:#ffffff08;color:var(--text2);border:1px solid #ffffff10;width:100%}
+.btn-close:hover{background:#ffffff15}
+
+/* Steal modal */
+.steal-targets{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem}
+.steal-target{padding:.6rem 1.2rem;border-radius:12px;border:2px solid #ffffff15;background:#ffffff08;color:var(--text);font-family:'Fredoka',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:all .25s}
+.steal-target:hover{border-color:var(--accent5);background:#ff6bf615}
+
+/* Score float animation */
+.score-float{position:fixed;z-index:200;font-family:'Bangers',cursive;font-size:2.5rem;pointer-events:none;animation:floatScore 1.2s ease-out forwards}
+@keyframes floatScore{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-100px) scale(1.3)}}
+
+/* Game over */
+.game-over{display:none;position:fixed;inset:0;z-index:150;background:#0f0a1eee;backdrop-filter:blur(12px);align-items:center;justify-content:center;flex-direction:column;padding:2rem}
+.game-over.show{display:flex}
+.game-over h1{font-family:'Bangers',cursive;font-size:clamp(2.5rem,7vw,5rem);background:linear-gradient(135deg,var(--accent2),var(--accent1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.5rem;animation:fadeIn .6s ease}
+.game-over .winner-name{font-family:'Bangers',cursive;font-size:clamp(2rem,5vw,3.5rem);color:var(--accent2);margin-bottom:2rem;animation:fadeIn .8s ease}
+.final-scores{display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:center;margin-bottom:2.5rem}
+.final-card{background:var(--card);border:2px solid #ffffff10;border-radius:20px;padding:1.25rem 2rem;text-align:center;min-width:150px;animation:fadeIn .6s ease}
+.final-card.winner{border-color:var(--accent2);box-shadow:0 0 40px #ffd93d30;transform:scale(1.1)}
+.final-card .fname{font-weight:600;font-size:1.1rem;margin-bottom:.25rem}
+.final-card .fscore{font-family:'Bangers',cursive;font-size:2.5rem;color:var(--accent2)}
+.play-again-btn{padding:1rem 3rem;border:none;border-radius:14px;font-family:'Bangers',cursive;font-size:1.5rem;letter-spacing:3px;cursor:pointer;background:linear-gradient(135deg,var(--accent4),var(--accent5));color:#fff;transition:all .3s;box-shadow:0 8px 30px #4d96ff30}
+.play-again-btn:hover{transform:translateY(-3px);box-shadow:0 12px 40px #4d96ff50}
+
+/* Return to start button */
+.return-btn{position:fixed;bottom:1.5rem;right:1.5rem;z-index:50;padding:.6rem 1.2rem;border:2px solid #ffffff15;border-radius:12px;background:var(--card);color:var(--text2);font-family:'Fredoka',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .3s;backdrop-filter:blur(10px);box-shadow:0 4px 20px #00000040}
+.return-btn:hover{border-color:var(--accent1);color:var(--accent1);box-shadow:0 4px 25px #ff6b6b30;transform:translateY(-2px)}
+
+/* Responsive */
+@media(max-width:600px){
+  .box-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:.75rem}
+  .scoreboard{gap:.5rem}
+  .team-score{min-width:120px;padding:.6rem 1rem}
+  .team-score .score{font-size:1.6rem}
+  .modal{padding:1.75rem}
+}
+</style>
+</head>
+<body>
+
+<!-- Particles background -->
+<div class="particles" id="particles"></div>
+
+<!-- ════════════ SETUP SCREEN ════════════ -->
+<div id="setup">
+  <div class="logo">Mystery Box</div>
+  <div class="subtitle">THE ULTIMATE QUIZ SHOWDOWN</div>
+  <div class="setup-card">
+    <h2>⚡ Teams</h2>
+    <div class="team-inputs" id="teamInputs">
+      <div class="team-row"><div class="dot"></div><input type="text" placeholder="Team 1 name" maxlength="20" value="Red Dragons"><span class="remove-btn" onclick="removeTeam(this)" title="Remove">×</span></div>
+      <div class="team-row"><div class="dot"></div><input type="text" placeholder="Team 2 name" maxlength="20" value="Gold Stars"><span class="remove-btn" onclick="removeTeam(this)" title="Remove">×</span></div>
+    </div>
+    <button class="add-team-btn" id="addTeamBtn" onclick="addTeam()">+ Add Team</button>
+
+    <h2>📦 Load Questions</h2>
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" accept=".json" id="fileInput" onchange="handleFile(event)">
+      <div class="icon">📁</div>
+      <p>Drop your JSON file here or click to browse</p>
+      <div class="filename" id="fileName" style="display:none"></div>
+    </div>
+
+
+    <h2>🎯 Number of Boxes</h2>
+    <div class="box-count-section">
+      <div class="slider-row">
+        <input type="range" id="boxCountSlider" min="10" max="30" value="16" oninput="updateSlider()">
+        <div class="slider-value" id="boxCountValue">16</div>
+      </div>
+      <div class="slider-labels"><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span></div>
+      <div class="slider-warning" id="sliderWarning"></div>
+    </div>
+
+    <button class="help-btn" onclick="openHelp()">❓ HELP</button>
+    <button class="settings-btn" id="settingsBtn" onclick="openSettings()" disabled>⚙️ SETTINGS <span class="settings-badge" id="settingsBadge" style="display:none">Customized</span></button>
+    <button class="start-btn" id="startBtn" onclick="startGame()" disabled>🎲 START GAME</button>
+  </div>
+</div>
+
+<!-- ════════════ HELP MODAL ════════════ -->
+<div class="help-overlay" id="helpOverlay" onclick="if(event.target===this)closeHelp()">
+  <div class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">❓ Mystery Box Help</h2>
+    <p><strong>Mystery Box</strong> is a team quiz game for classroom use. Teams take turns opening hidden boxes, answering questions and trying to collect the highest score. The teacher/host controls the game, reveals answers when needed and decides whether each response is correct.</p>
+
+    <h3>🚀 Getting Started</h3>
+    <ol>
+      <li><strong>Enter team names.</strong> The game supports 2–4 teams. Use <strong>+ Add Team</strong> to add teams and × to remove extra teams.</li>
+      <li><strong>Load Questions.</strong> Upload one compatible JSON file. The app shows the filename and how many questions were loaded.</li>
+      <li><strong>Choose the Number of Boxes.</strong> Use the slider (10–30). If the JSON contains fewer questions than the chosen number, all available questions are used.</li>
+      <li><strong>Optional: open Settings.</strong> Customize the mix of point, bomb and steal boxes. The total number of configured boxes must equal the active box count.</li>
+      <li>Press <strong>🎲 START GAME</strong>. The questions are shuffled before the selected number is taken.</li>
+    </ol>
+
+    <h3>🎮 How a Turn Works</h3>
+    <div class="help-card">
+      <p>The highlighted team is the current team. It chooses an unopened mystery box. The question appears in a pop-up window.</p>
+      <ul>
+        <li><strong>👁 Show Answer</strong> — reveals the answer stored in the JSON. The host may use this before judging the response.</li>
+        <li><strong>✅ Correct</strong> — marks the response correct and applies the hidden box effect.</li>
+        <li><strong>❌ Wrong</strong> — marks the response wrong; no points or special effect are applied, and play passes to the next team.</li>
+      </ul>
+    </div>
+    <div class="help-note"><strong>Important:</strong> a special box is not a penalty simply for being opened. Its effect is triggered when the team answers that box correctly.</div>
+
+    <h3>📦 Box Types &amp; Scoring</h3>
+    <div class="help-grid">
+      <div class="help-chip"><b>🔵 +10</b><br>Easy question. A correct answer adds 10 points.</div>
+      <div class="help-chip"><b>🟢 +20</b><br>Medium question. A correct answer adds 20 points.</div>
+      <div class="help-chip"><b>🟣 +50</b><br>Hard question. A correct answer adds 50 points.</div>
+      <div class="help-chip"><b>🟡 +100</b><br>Very hard question. A correct answer adds 100 points.</div>
+      <div class="help-chip"><b>💥 Bomb — Lose ALL</b><br>On a correct answer, the current team's score is reset to 0.</div>
+      <div class="help-chip"><b>🧨 Bomb — Point Loss</b><br>On a correct answer, the configured number of points is deducted, but the score cannot fall below 0.</div>
+      <div class="help-chip"><b>🕵️ Steal</b><br>On a correct answer, choose another team and steal up to the configured number of points from it.</div>
+    </div>
+
+    <h3>🧩 Question / Task Types</h3>
+    <p>The game itself can display any text-based question because every JSON item uses the same four fields: <strong>category</strong>, <strong>question</strong>, <strong>answer</strong> and <strong>value</strong>. The built-in JSON Generator Prompt is designed around these seven classroom task types:</p>
+    <div class="help-grid">
+      <div class="help-chip"><b>Multiple Choice</b><br>Choose the correct answer from four options (A–D).</div>
+      <div class="help-chip"><b>True / False / Not Given</b><br>Decide whether the source confirms, contradicts or does not state the information.</div>
+      <div class="help-chip"><b>Word Definition</b><br>Choose the correct meaning of a word or phrase in context.</div>
+      <div class="help-chip"><b>Pick the Extra Word</b><br>Find the word that does not belong to the same semantic or grammatical group.</div>
+      <div class="help-chip"><b>Word Formation</b><br>Form the correct noun, verb, adjective or adverb from a given root.</div>
+      <div class="help-chip"><b>Comprehension</b><br>Answer a factual source-based question, normally in no more than three words.</div>
+      <div class="help-chip"><b>Correct the Error</b><br>Find and correct one grammatical or lexical error in a sentence.</div>
+    </div>
+    <div class="help-note">A JSON file may also use ordinary categories such as Science, History or Geography. The app displays the category exactly as supplied in the file.</div>
+
+    <h3>⚙️ Settings</h3>
+    <ul>
+      <li><strong>Point Boxes:</strong> set how many +10, +20, +50 and +100 boxes will appear.</li>
+      <li><strong>Bomb — Lose ALL:</strong> set how many full-reset bomb boxes will appear.</li>
+      <li><strong>Bomb — Point Loss:</strong> set the number of partial bombs and the amount each one removes.</li>
+      <li><strong>Steal:</strong> set the number of steal boxes and how many points can be stolen.</li>
+      <li><strong>Total boxes</strong> must exactly match the active box count before settings can be saved.</li>
+      <li>When custom settings are saved, they override the original JSON box values for that game. If you change the box-count slider afterward, the saved custom distribution is cleared.</li>
+    </ul>
+
+    <h3>🔑 JSON Generator Prompt</h3>
+    <p>Inside <strong>Settings</strong>, the <strong>View JSON Generator Prompt</strong> button opens the built-in question-generation prompt after password verification. The prompt can be copied to the clipboard and used to create compatible quiz JSON files.</p>
+
+    <h3>🏆 Scoreboard &amp; Game Over</h3>
+    <p>The scoreboard shows every team's live total and highlights whose turn it is. When all selected boxes have been opened, the game displays the final scores and announces the highest-scoring team. <strong>🔄 Play Again</strong> reloads the app for a fresh game.</p>
+
+    <h3>↩ Other Controls</h3>
+    <ul>
+      <li><strong>Return to Start</strong> — leaves the current game and returns to setup after confirmation. Current progress is lost.</li>
+      <li><strong>Cancel</strong> in Settings — closes Settings without saving the current changes.</li>
+      <li><strong>Cancel</strong> in a Steal box — skips choosing a target and passes the turn.</li>
+    </ul>
+
+    <button class="help-close-btn" onclick="closeHelp()">CLOSE HELP</button>
+  </div>
+</div>
+
+<!-- ════════════ GAME SCREEN ════════════ -->
+<div id="game">
+  <div class="scoreboard" id="scoreboard"></div>
+  <div class="turn-bar">🎯 Current turn: <span id="turnName"></span></div>
+  <div class="box-grid" id="boxGrid"></div>
+  <button class="return-btn" onclick="returnToStart()">↩ Return to Start</button>
+</div>
+
+<!-- ════════════ QUESTION MODAL ════════════ -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-box-label" id="modalBoxLabel"></div>
+    <div class="modal-category" id="modalCategory"></div>
+    <div class="modal-question" id="modalQuestion"></div>
+    <div class="modal-answer-section" id="modalAnswerSection">
+      <div class="modal-answer-label">Answer</div>
+      <div class="modal-answer" id="modalAnswer"></div>
+    </div>
+    <div class="modal-actions" id="modalActions">
+      <button class="btn btn-show" onclick="showAnswer()">👁 Show Answer</button>
+      <button class="btn btn-correct" onclick="handleCorrect()">✅ Correct</button>
+      <button class="btn btn-wrong" onclick="handleWrong()">❌ Wrong</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ STEAL MODAL ════════════ -->
+<div class="modal-overlay" id="stealModal">
+  <div class="modal">
+    <div style="text-align:center">
+      <div style="font-size:3rem;margin-bottom:.5rem">🕵️</div>
+      <div style="font-family:'Bangers',cursive;font-size:2rem;color:var(--accent5);margin-bottom:.5rem;letter-spacing:2px">STEAL!</div>
+      <p style="color:var(--text2);margin-bottom:.25rem" id="stealDesc">Choose a team to steal points from:</p>
+    </div>
+    <div class="steal-targets" id="stealTargets"></div>
+    <div style="margin-top:1.25rem"><button class="btn btn-close" onclick="closeSteal()">Cancel</button></div>
+  </div>
+</div>
+
+<!-- ════════════ SETTINGS MODAL ════════════ -->
+<div class="settings-overlay" id="settingsOverlay">
+  <div class="settings-modal">
+    <h2>⚙️ Box Settings</h2>
+    <div class="settings-subtitle">Configure how many boxes of each type appear. Total must equal your box count (<span id="settingsTarget">16</span>).</div>
+
+    <div class="settings-group">
+      <div class="settings-group-title pts-title">🏆 Point Boxes</div>
+      <div class="setting-row">
+        <div class="setting-label"><span class="setting-icon">🔵</span> <span>+10 pts <span class="setting-desc">Easy questions</span></span></div>
+        <div class="stepper"><button onclick="stepVal('s10',-1)">−</button><input class="stepper-val" id="s10" type="number" value="4" min="0" max="30" onchange="onSettingChange()"><button onclick="stepVal('s10',1)">+</button></div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label"><span class="setting-icon">🟢</span> <span>+20 pts <span class="setting-desc">Medium questions</span></span></div>
+        <div class="stepper"><button onclick="stepVal('s20',-1)">−</button><input class="stepper-val" id="s20" type="number" value="5" min="0" max="30" onchange="onSettingChange()"><button onclick="stepVal('s20',1)">+</button></div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label"><span class="setting-icon">🟣</span> <span>+50 pts <span class="setting-desc">Hard questions</span></span></div>
+        <div class="stepper"><button onclick="stepVal('s50',-1)">−</button><input class="stepper-val" id="s50" type="number" value="3" min="0" max="30" onchange="onSettingChange()"><button onclick="stepVal('s50',1)">+</button></div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label"><span class="setting-icon">🟡</span> <span>+100 pts <span class="setting-desc">Very hard questions</span></span></div>
+        <div class="stepper"><button onclick="stepVal('s100',-1)">−</button><input class="stepper-val" id="s100" type="number" value="1" min="0" max="30" onchange="onSettingChange()"><button onclick="stepVal('s100',1)">+</button></div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-group-title bomb-title">💣 Bomb Boxes</div>
+      <div class="setting-row">
+        <div class="setting-label"><span class="setting-icon">💥</span> <span>Bomb — Lose ALL <span class="setting-desc">Score resets to 0</span></span></div>
+        <div class="stepper"><button onclick="stepVal('sBombAll',-1)">−</button><input class="stepper-val" id="sBombAll" type="number" value="1" min="0" max="10" onchange="onSettingChange()"><button onclick="stepVal('sBombAll',1)">+</button></div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label"><span class="setting-icon">🧨</span> <span>Bomb — Point Loss <span class="setting-desc">Lose a set amount of points</span></span></div>
+        <div class="stepper"><button onclick="stepVal('sBombPts',-1)">−</button><input class="stepper-val" id="sBombPts" type="number" value="1" min="0" max="10" onchange="onSettingChange()"><button onclick="stepVal('sBombPts',1)">+</button></div>
+      </div>
+      <div class="pts-input-row" id="bombPtsRow">
+        <label>Points lost per bomb:</label>
+        <input type="number" id="bombPtsAmount" value="30" min="1" max="500" step="5">
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-group-title steal-title">🕵️ Steal Boxes</div>
+      <div class="setting-row">
+        <div class="setting-label"><span class="setting-icon">🕵️</span> <span>Steal <span class="setting-desc">Steal points from another team</span></span></div>
+        <div class="stepper"><button onclick="stepVal('sSteal',-1)">−</button><input class="stepper-val" id="sSteal" type="number" value="1" min="0" max="10" onchange="onSettingChange()"><button onclick="stepVal('sSteal',1)">+</button></div>
+      </div>
+      <div class="pts-input-row" id="stealPtsRow">
+        <label>Points stolen:</label>
+        <input type="number" id="stealPtsAmount" value="50" min="1" max="500" step="5">
+      </div>
+    </div>
+
+    <div class="settings-total" id="settingsTotal">
+      <span>Total boxes:</span>
+      <span class="total-nums"><span id="settingsSum">16</span> / <span id="settingsMax">16</span></span>
+    </div>
+
+    <button class="settings-save-btn" id="settingsSaveBtn" onclick="saveSettings()">💾 SAVE SETTINGS</button>
+    <button class="settings-cancel-btn" onclick="closeSettings()">Cancel</button>
+    <button class="prompt-access-btn" onclick="requestPromptAccess()">🔑 View JSON Generator Prompt</button>
+  </div>
+</div>
+
+<!-- ════════════ PROMPT VIEWER ════════════ -->
+<div class="prompt-viewer" id="promptViewer">
+  <div class="prompt-viewer-inner">
+    <h2>📋 JSON Generator Prompt</h2>
+    <div class="prompt-text" id="promptText"></div>
+    <div class="prompt-btns">
+      <button class="prompt-copy-btn" onclick="copyPrompt()">📋 Copy to Clipboard</button>
+      <button class="prompt-close-btn" onclick="document.getElementById('promptViewer').classList.remove('show')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ GAME OVER ════════════ -->
+<div class="game-over" id="gameOver">
+  <h1>🏆 Game Over!</h1>
+  <div class="winner-name" id="winnerName"></div>
+  <div class="final-scores" id="finalScores"></div>
+  <button class="play-again-btn" onclick="location.reload()">🔄 Play Again</button>
+</div>
+
+<script>
+/* ── State ── */
+let teams = [];
+let scores = [];
+let boxes = [];
+let currentTurn = 0;
+let currentBoxIdx = null;
+let openedCount = 0;
+const teamColors = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff'];
+
+/* ── Settings state ── */
+let customSettings = null; // null = use JSON values as-is
+
+/* ── Particles ── */
+(function initParticles(){
+  const c = document.getElementById('particles');
+  const colors = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff6bf6'];
+  for(let i = 0; i < 30; i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const s = Math.random()*4+2;
+    p.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${colors[i%5]};animation-duration:${Math.random()*8+6}s;animation-delay:${Math.random()*10}s`;
+    c.appendChild(p);
+  }
+})();
+
+/* ── Setup: Teams ── */
+function addTeam(){
+  const container = document.getElementById('teamInputs');
+  if(container.children.length >= 4) return;
+  const row = document.createElement('div');
+  row.className = 'team-row';
+  row.innerHTML = `<div class="dot"></div><input type="text" placeholder="Team ${container.children.length+1} name" maxlength="20"><span class="remove-btn" onclick="removeTeam(this)" title="Remove">×</span>`;
+  container.appendChild(row);
+  updateAddBtn();
+  checkReady();
+}
+function removeTeam(btn){
+  const container = document.getElementById('teamInputs');
+  if(container.children.length <= 2) return;
+  btn.parentElement.remove();
+  updateAddBtn();
+  checkReady();
+}
+function updateAddBtn(){
+  const n = document.getElementById('teamInputs').children.length;
+  document.getElementById('addTeamBtn').disabled = n >= 4;
+}
+
+/* ── Setup: File Upload ── */
+let loadedData = null;
+function handleFile(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    try {
+      const data = JSON.parse(ev.target.result);
+      if(!data.boxes || !Array.isArray(data.boxes) || data.boxes.length < 2)
+        throw new Error('Invalid format');
+      data.boxes.forEach((b,i) => {
+        if(!b.question) throw new Error(`Box ${i+1} missing question`);
+        if(!b.value) throw new Error(`Box ${i+1} missing value`);
+        b.value = String(b.value).toLowerCase();
+      });
+      loadedData = data;
+      const zone = document.getElementById('uploadZone');
+      zone.classList.add('loaded');
+      zone.querySelector('.icon').textContent = '✅';
+      zone.querySelector('p').textContent = `${data.boxes.length} questions loaded!`;
+      const fn = document.getElementById('fileName');
+      fn.textContent = file.name;
+      fn.style.display = 'block';
+      updateSlider();
+      checkReady();
+    } catch(err){
+      alert('Invalid JSON: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+function checkReady(){
+  const inputs = document.querySelectorAll('#teamInputs input');
+  const allFilled = [...inputs].every(i => i.value.trim().length > 0);
+  updateSlider();
+  document.getElementById('startBtn').disabled = !(allFilled && loadedData);
+}
+function updateSlider(){
+  const slider = document.getElementById('boxCountSlider');
+  const val = parseInt(slider.value);
+  document.getElementById('boxCountValue').textContent = val;
+  const warn = document.getElementById('sliderWarning');
+  if(loadedData && val > loadedData.boxes.length){
+    warn.style.display = 'block';
+    warn.textContent = `⚠ Your JSON only has ${loadedData.boxes.length} questions — the game will use all of them.`;
+  } else {
+    warn.style.display = 'none';
+  }
+  // Enable settings button only when box count is set
+  document.getElementById('settingsBtn').disabled = false;
+  // If custom settings exist and total no longer matches, clear them
+  if(customSettings && getBoxTarget() !== customSettings._target){
+    customSettings = null;
+    document.getElementById('settingsBadge').style.display = 'none';
+  }
+}
+function getBoxTarget(){
+  const slider = parseInt(document.getElementById('boxCountSlider').value);
+  if(loadedData) return Math.min(slider, loadedData.boxes.length);
+  return slider;
+}
+document.getElementById('teamInputs').addEventListener('input', checkReady);
+
+/* ── Help Modal ── */
+function openHelp(){
+  document.getElementById('helpOverlay').classList.add('show');
+}
+function closeHelp(){
+  document.getElementById('helpOverlay').classList.remove('show');
+}
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && document.getElementById('helpOverlay').classList.contains('show')) closeHelp();
+});
+
+/* ── Settings Modal ── */
+function openSettings(){
+  const target = getBoxTarget();
+  document.getElementById('settingsTarget').textContent = target;
+  document.getElementById('settingsMax').textContent = target;
+  // If we have saved settings for this target, restore them
+  if(customSettings && customSettings._target === target){
+    document.getElementById('s10').value = customSettings.p10;
+    document.getElementById('s20').value = customSettings.p20;
+    document.getElementById('s50').value = customSettings.p50;
+    document.getElementById('s100').value = customSettings.p100;
+    document.getElementById('sBombAll').value = customSettings.bombAll;
+    document.getElementById('sBombPts').value = customSettings.bombPts;
+    document.getElementById('bombPtsAmount').value = customSettings.bombPtsAmount;
+    document.getElementById('sSteal').value = customSettings.stealCount;
+    document.getElementById('stealPtsAmount').value = customSettings.stealPtsAmount;
+  } else {
+    // Auto-distribute for this target
+    autoDistribute(target);
+  }
+  onSettingChange();
+  document.getElementById('settingsOverlay').classList.add('show');
+}
+function closeSettings(){
+  document.getElementById('settingsOverlay').classList.remove('show');
+}
+function autoDistribute(total){
+  // Sensible defaults scaled to total
+  const bombAll = Math.min(1, total);
+  const bombPts = Math.min(1, Math.max(0, total - 1));
+  const steal = Math.min(1, Math.max(0, total - 2));
+  const pts = total - bombAll - bombPts - steal;
+  const p100 = Math.max(0, Math.min(1, Math.floor(pts * 0.07)));
+  const p50 = Math.max(0, Math.min(3, Math.floor(pts * 0.2)));
+  const p20 = Math.max(0, Math.floor((pts - p100 - p50) * 0.55));
+  const p10 = pts - p100 - p50 - p20;
+  document.getElementById('s10').value = p10;
+  document.getElementById('s20').value = p20;
+  document.getElementById('s50').value = p50;
+  document.getElementById('s100').value = p100;
+  document.getElementById('sBombAll').value = bombAll;
+  document.getElementById('sBombPts').value = bombPts;
+  document.getElementById('bombPtsAmount').value = 30;
+  document.getElementById('sSteal').value = steal;
+  document.getElementById('stealPtsAmount').value = 50;
+}
+function stepVal(id, delta){
+  const el = document.getElementById(id);
+  const v = Math.max(parseInt(el.min)||0, Math.min(parseInt(el.max)||30, (parseInt(el.value)||0) + delta));
+  el.value = v;
+  onSettingChange();
+}
+function getSettingsSum(){
+  return ['s10','s20','s50','s100','sBombAll','sBombPts','sSteal']
+    .reduce((sum, id) => sum + (parseInt(document.getElementById(id).value) || 0), 0);
+}
+function onSettingChange(){
+  const sum = getSettingsSum();
+  const target = getBoxTarget();
+  document.getElementById('settingsSum').textContent = sum;
+  document.getElementById('settingsMax').textContent = target;
+  const totalEl = document.getElementById('settingsTotal');
+  const saveBtn = document.getElementById('settingsSaveBtn');
+  if(sum === target){
+    totalEl.className = 'settings-total valid';
+    saveBtn.disabled = false;
+  } else {
+    totalEl.className = 'settings-total invalid';
+    saveBtn.disabled = true;
+  }
+  // Show/hide bomb pts amount row
+  const bombPtsCount = parseInt(document.getElementById('sBombPts').value) || 0;
+  document.getElementById('bombPtsRow').style.display = bombPtsCount > 0 ? 'flex' : 'none';
+  // Show/hide steal pts amount row
+  const stealCount = parseInt(document.getElementById('sSteal').value) || 0;
+  document.getElementById('stealPtsRow').style.display = stealCount > 0 ? 'flex' : 'none';
+}
+function saveSettings(){
+  const target = getBoxTarget();
+  if(getSettingsSum() !== target) return;
+  customSettings = {
+    _target: target,
+    p10: parseInt(document.getElementById('s10').value) || 0,
+    p20: parseInt(document.getElementById('s20').value) || 0,
+    p50: parseInt(document.getElementById('s50').value) || 0,
+    p100: parseInt(document.getElementById('s100').value) || 0,
+    bombAll: parseInt(document.getElementById('sBombAll').value) || 0,
+    bombPts: parseInt(document.getElementById('sBombPts').value) || 0,
+    bombPtsAmount: Math.max(1, parseInt(document.getElementById('bombPtsAmount').value) || 30),
+    stealCount: parseInt(document.getElementById('sSteal').value) || 0,
+    stealPtsAmount: Math.max(1, parseInt(document.getElementById('stealPtsAmount').value) || 50),
+  };
+  document.getElementById('settingsBadge').style.display = 'inline-block';
+  closeSettings();
+}
+
+/* ── Prompt Viewer (password-protected) ── */
+let promptUnlocked = false;
+const PROMPT_PASS = 'Silentknight64';
+const PROMPT_CONTENT = `IMPORTANT — Before you generate anything, ask me one question first:
+"What CEFR level should this question set target? (A1 / A2 / B1 / B2 / C1 / C2)"
+
+Wait for my answer before proceeding. Adjust ALL vocabulary, grammar complexity, and task difficulty to match the chosen CEFR level.
+
+───────────────────────────────────
+
+Your task: Read the uploaded/pasted document carefully. Using ONLY the content, topics, vocabulary, and information from this document as source material, generate a quiz JSON file with exactly 30 tasks.
+
+───────────────────────────────────
+
+OUTPUT FORMAT
+
+Output only valid JSON — no explanation, no markdown backticks, no extra text. Use this exact structure:
+
+{
+  "boxes": [
+    {
+      "category": "Task Type Name",
+      "question": "The task prompt and question text",
+      "answer": "The correct answer",
+      "value": "10"
+    }
+  ]
+}
+
+───────────────────────────────────
+
+THE 7 TASK TYPES (generate an approximately equal number of each — about 4–5 per type, totalling 30)
+
+1. Multiple Choice
+• "category": "Multiple Choice"
+• Ask a question based on the document content. Present 4 options labelled A, B, C, D inside the question text.
+• The "answer" field contains only the correct letter and the answer text, e.g. "B) photosynthesis".
+
+2. True / False / Not Given
+• "category": "True / False / Not Given"
+• Write a statement based on the document. The student must decide:
+  - True = the document explicitly confirms it.
+  - False = the document explicitly contradicts it.
+  - Not Given = the document does not mention this at all.
+• The "answer" field is one of: "True", "False", or "Not Given" — followed by a brief reason in parentheses.
+
+3. Word Definition
+• "category": "Word Definition"
+• Pick a word or phrase from the document that is a noun, verb, adjective, adverb, or phrasal verb. State the part of speech.
+• Question format: "What is the meaning of the [part of speech] '[word]' as used in the text? A) ... B) ... C) ... D) ..."
+• Provide 4 options. Only one is correct. The "answer" field contains the correct letter and definition.
+
+4. Pick the Extra Word
+• "category": "Pick the Extra Word"
+• Present a group of 4–5 words taken from or related to the document. All but one belong to the same semantic or grammatical category.
+• Question format: "Which word does NOT belong in the group? [word1, word2, word3, word4, word5]"
+• The "answer" field names the odd word and briefly explains why.
+
+5. Word Formation
+• "category": "Word Formation"
+• Take a word from the document. Give a sentence (based on the document content) with a gap, and provide the root word in CAPITALS. The student must form the correct noun, verb, adjective, or adverb to fill the gap.
+• Question format: "Complete the sentence: 'The ______ of the project was remarkable.' (ACHIEVE)"
+• The "answer" field contains the correct derived form, e.g. "achievement".
+
+6. Comprehension Question
+• "category": "Comprehension"
+• Ask a factual question about the document that can be answered in maximum 3 words.
+• Question format: a direct question like "Where did the experiment take place? (Answer in max. 3 words)"
+• The "answer" field is 1–3 words only.
+
+7. Correct the Error
+• "category": "Correct the Error"
+• Write a sentence related to the document content that contains exactly one grammatical error. The error should reflect typical Hungarian learner interference patterns, such as:
+  - Dropping the -s in 3rd person singular present ("He work every day.")
+  - Tense confusion ("Yesterday I go to the shop.")
+  - Wrong preposition ("She is good in maths." → should be "good at")
+  - Misuse or omission of articles ("I go to university." when article is needed, or vice versa)
+  - Word order issues ("I don't know where is he." instead of "…where he is.")
+  - Direct Hungarian translations / false friends ("I learn at the university" instead of "I study at university")
+  - Lexical / word-choice errors ("make a photo" instead of "take a photo")
+  - Countable/uncountable errors ("He gave me an advice.")
+• Question format: "Find and correct the error: '[sentence with error]'"
+• The "answer" field gives the corrected sentence.
+
+───────────────────────────────────
+
+POINT VALUES
+
+Assign a "value" to each of the 30 items based ONLY on question difficulty:
+
+"10"  → Easy (basic recall, simple vocabulary, straightforward facts)
+"20"  → Medium (requires some reasoning or intermediate vocabulary)
+"50"  → Hard (deeper understanding, tricky distractors, advanced vocabulary)
+"100" → Very hard (subtle distinctions, complex grammar, inference)
+
+Aim for a roughly balanced spread: about 8–10 easy, 10–12 medium, 5–7 hard, and 2–3 very hard.
+
+IMPORTANT: Only use "10", "20", "50", or "100" as values. Do NOT assign "bomb", "steal", or any other special values. The game app handles special box types (bombs, steals, point loss) separately through its Settings panel, which overrides values automatically at game start.
+
+───────────────────────────────────
+
+QUALITY RULES
+
+1. Every question and answer must be directly based on the uploaded document — do not invent facts.
+2. Questions must be clear, unambiguous, and age-appropriate.
+3. Distractors (wrong options) must be plausible but clearly wrong.
+4. Do not repeat the same word, concept, or sentence across different tasks.
+5. Spread tasks across the full content of the document — beginning, middle, and end.
+6. All language (except the error in "Correct the Error") must be grammatically correct.
+7. Respect the chosen CEFR level in vocabulary and complexity throughout.
+8. Output raw JSON only — no commentary before or after.`;
+
+function requestPromptAccess(){
+  if(promptUnlocked){
+    showPromptViewer();
+    return;
+  }
+  const pw = prompt('Enter password to access the prompt:');
+  if(pw === null) return;
+  if(pw === PROMPT_PASS){
+    promptUnlocked = true;
+    showPromptViewer();
+  } else {
+    alert('Incorrect password.');
+  }
+}
+function showPromptViewer(){
+  document.getElementById('promptText').textContent = PROMPT_CONTENT;
+  document.getElementById('promptViewer').classList.add('show');
+}
+function copyPrompt(){
+  navigator.clipboard.writeText(PROMPT_CONTENT).then(() => {
+    const btn = document.querySelector('.prompt-copy-btn');
+    btn.textContent = '✅ Copied!';
+    setTimeout(() => { btn.textContent = '📋 Copy to Clipboard'; }, 2000);
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = PROMPT_CONTENT;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const btn = document.querySelector('.prompt-copy-btn');
+    btn.textContent = '✅ Copied!';
+    setTimeout(() => { btn.textContent = '📋 Copy to Clipboard'; }, 2000);
+  });
+}
+
+/* ── Start Game ── */
+function startGame(){
+  const inputs = document.querySelectorAll('#teamInputs input');
+  teams = [...inputs].map(i => i.value.trim());
+  scores = teams.map(() => 0);
+  const desiredCount = parseInt(document.getElementById('boxCountSlider').value);
+  let allBoxes = loadedData.boxes.map((b, i) => ({...b, index: i, opened: false}));
+  // Shuffle first, then take desired count
+  for(let i = allBoxes.length -1; i > 0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [allBoxes[i], allBoxes[j]] = [allBoxes[j], allBoxes[i]];
+  }
+  boxes = allBoxes.slice(0, Math.min(desiredCount, allBoxes.length));
+
+  // Apply custom settings: override box values
+  if(customSettings && customSettings._target === boxes.length){
+    const vals = [];
+    for(let n = 0; n < customSettings.p10; n++) vals.push('10');
+    for(let n = 0; n < customSettings.p20; n++) vals.push('20');
+    for(let n = 0; n < customSettings.p50; n++) vals.push('50');
+    for(let n = 0; n < customSettings.p100; n++) vals.push('100');
+    for(let n = 0; n < customSettings.bombAll; n++) vals.push('bomb');
+    for(let n = 0; n < customSettings.bombPts; n++) vals.push('bomb_partial');
+    for(let n = 0; n < customSettings.stealCount; n++) vals.push('steal');
+    // Shuffle values
+    for(let i = vals.length -1; i > 0; i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [vals[i], vals[j]] = [vals[j], vals[i]];
+    }
+    boxes.forEach((b, i) => { b.value = vals[i]; });
+  }
+
+  currentTurn = 0;
+  openedCount = 0;
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+  renderScoreboard();
+  renderBoxes();
+  updateTurn();
+}
+
+/* ── Scoreboard ── */
+function renderScoreboard(){
+  const sb = document.getElementById('scoreboard');
+  sb.innerHTML = teams.map((t,i) =>
+    `<div class="team-score" id="ts${i}">
+      <div class="name">${esc(t)}</div>
+      <div class="score" id="sc${i}">${scores[i]}</div>
+    </div>`
+  ).join('');
+  highlightActive();
+}
+function highlightActive(){
+  document.querySelectorAll('.team-score').forEach((el,i) => {
+    el.classList.toggle('active', i === currentTurn);
+  });
+}
+function updateScore(teamIdx, newVal){
+  scores[teamIdx] = newVal;
+  const el = document.getElementById('sc' + teamIdx);
+  el.textContent = newVal;
+  el.classList.remove('score-pop');
+  void el.offsetWidth;
+  el.classList.add('score-pop');
+}
+function updateTurn(){
+  document.getElementById('turnName').textContent = teams[currentTurn];
+  document.getElementById('turnName').style.color = teamColors[currentTurn];
+  highlightActive();
+}
+function nextTurn(){
+  currentTurn = (currentTurn + 1) % teams.length;
+  updateTurn();
+}
+
+/* ── Render Boxes ── */
+function renderBoxes(){
+  const grid = document.getElementById('boxGrid');
+  const bombLoss = customSettings ? customSettings.bombPtsAmount : 30;
+  grid.innerHTML = boxes.map((b,i) => {
+    const val = b.value;
+    let backClass = 'bomb';
+    let backText = '💣 BOOM!';
+    if(val === 'bomb_partial'){ backClass = 'bomb_partial'; backText = '🧨 −' + bombLoss; }
+    else if(val === 'steal'){ backClass = 'steal'; backText = '🕵️ STEAL'; }
+    else if(!isNaN(val)){ backClass = 'points-' + val; backText = '+' + val; }
+    return `<div class="box" id="box${i}" onclick="openBox(${i})">
+      <div class="box-inner">
+        <div class="box-front"><span class="qmark">?</span><span class="box-num">#${i+1}</span></div>
+        <div class="box-back ${backClass}">${backText}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── Open Box → Show Modal ── */
+function openBox(idx){
+  if(boxes[idx].opened) return;
+  currentBoxIdx = idx;
+  const b = boxes[idx];
+  document.getElementById('modalBoxLabel').textContent = `Box #${idx+1}`;
+  document.getElementById('modalCategory').textContent = b.category || '';
+  document.getElementById('modalQuestion').textContent = b.question;
+  document.getElementById('modalAnswer').textContent = b.answer || '—';
+  document.getElementById('modalAnswerSection').classList.remove('show');
+  document.getElementById('modal').classList.add('show');
+}
+function showAnswer(){
+  document.getElementById('modalAnswerSection').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+  currentBoxIdx = null;
+}
+
+/* ── Correct / Wrong ── */
+function handleCorrect(){
+  if(currentBoxIdx === null) return;
+  const idx = currentBoxIdx;
+  const b = boxes[idx];
+  closeModal();
+  revealBox(idx);
+  b.opened = true;
+  openedCount++;
+  const val = b.value;
+  if(val === 'bomb'){
+    floatText('💣 0', '#ff416c');
+    updateScore(currentTurn, 0);
+  } else if(val === 'bomb_partial'){
+    const loss = customSettings ? customSettings.bombPtsAmount : 30;
+    const newScore = Math.max(0, scores[currentTurn] - loss);
+    floatText('🧨 −' + loss, '#ff8c42');
+    updateScore(currentTurn, newScore);
+  } else if(val === 'steal'){
+    showStealModal();
+    return; // don't advance turn yet
+  } else {
+    const pts = parseInt(val);
+    floatText('+' + pts, '#6bcb77');
+    updateScore(currentTurn, scores[currentTurn] + pts);
+  }
+  setTimeout(() => { nextTurn(); checkGameOver(); }, 600);
+}
+function handleWrong(){
+  if(currentBoxIdx === null) return;
+  const idx = currentBoxIdx;
+  closeModal();
+  revealBox(idx);
+  boxes[idx].opened = true;
+  openedCount++;
+  floatText('✗', '#ff6b6b');
+  setTimeout(() => { nextTurn(); checkGameOver(); }, 600);
+}
+
+function revealBox(idx){
+  document.getElementById('box' + idx).classList.add('opened');
+}
+
+/* ── Steal ── */
+function showStealModal(){
+  const stealAmt = customSettings ? customSettings.stealPtsAmount : 50;
+  document.getElementById('stealDesc').textContent = `Choose a team to steal ${stealAmt} points from:`;
+  const container = document.getElementById('stealTargets');
+  container.innerHTML = teams
+    .map((t,i) => i !== currentTurn ?
+      `<button class="steal-target" onclick="doSteal(${i})">${esc(t)} (${scores[i]} pts)</button>` : '')
+    .join('');
+  document.getElementById('stealModal').classList.add('show');
+}
+function doSteal(victimIdx){
+  const stealAmt = customSettings ? customSettings.stealPtsAmount : 50;
+  const stolen = Math.min(stealAmt, scores[victimIdx]);
+  updateScore(victimIdx, scores[victimIdx] - stolen);
+  updateScore(currentTurn, scores[currentTurn] + stolen);
+  floatText(`🕵️ +${stolen}`, '#e100ff');
+  document.getElementById('stealModal').classList.remove('show');
+  setTimeout(() => { nextTurn(); checkGameOver(); }, 600);
+}
+function closeSteal(){
+  document.getElementById('stealModal').classList.remove('show');
+  setTimeout(() => { nextTurn(); checkGameOver(); }, 300);
+}
+
+/* ── Float text ── */
+function floatText(text, color){
+  const el = document.createElement('div');
+  el.className = 'score-float';
+  el.textContent = text;
+  el.style.color = color;
+  el.style.left = '50%';
+  el.style.top = '45%';
+  el.style.transform = 'translateX(-50%)';
+  el.style.textShadow = `0 0 20px ${color}`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+
+/* ── Game Over ── */
+function checkGameOver(){
+  if(openedCount < boxes.length) return;
+  setTimeout(showGameOver, 800);
+}
+function showGameOver(){
+  const max = Math.max(...scores);
+  const winIdx = scores.indexOf(max);
+  document.getElementById('winnerName').textContent = `${teams[winIdx]} wins with ${max} points!`;
+  const fc = document.getElementById('finalScores');
+  fc.innerHTML = teams.map((t,i) =>
+    `<div class="final-card ${i === winIdx ? 'winner' : ''}">
+      <div class="fname">${esc(t)}</div>
+      <div class="fscore">${scores[i]}</div>
+    </div>`
+  ).join('');
+  document.getElementById('gameOver').classList.add('show');
+}
+
+function esc(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+function returnToStart(){
+  if(!confirm('Return to setup? Current game progress will be lost.')) return;
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('gameOver').classList.remove('show');
+  document.getElementById('setup').style.display = 'flex';
+}
+</script>
+</body>
+</html>
